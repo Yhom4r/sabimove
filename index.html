@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SABI MOVE – Transporte Universitario Cusco</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --purple-dark: #2E1A47;
+      --purple-main: #4A148C;
+      --yellow: #FFCC00;
+      --white: #FFFFFF;
+    }
+    * { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+
+    /* ── Navbar ── */
+    #navbar { background: var(--purple-dark); }
+    .nav-link { color: #fff; font-weight: 500; font-size: 0.875rem; transition: color .2s; }
+    .nav-link:hover { color: var(--yellow); }
+
+    /* ── Hero ── */
+    #hero {
+      background: linear-gradient(135deg, var(--purple-dark) 0%, var(--purple-main) 100%);
+      min-height: 88vh;
+      position: relative;
+      overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(74,20,140,.45) 0%, transparent 70%);
+    }
+    .hero-title { font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 900; line-height: 1.1; color: #fff; }
+    .hero-accent { color: var(--yellow); }
+
+    /* ── Bus SVG illustration ── */
+    .bus-wrap { perspective: 800px; }
+    .bus-svg { transform: rotateY(-5deg) rotateX(2deg); transition: transform .4s; }
+    .bus-svg:hover { transform: rotateY(0deg) rotateX(0deg); }
+
+    /* ── Pillar cards ── */
+    .pillar { background: var(--purple-dark); border: 1px solid rgba(255,204,0,.18); border-radius: 1rem; }
+
+    /* ── Service cards ── */
+    .service-card { background: #fff; border-radius: 1rem; box-shadow: 0 4px 24px rgba(46,26,71,.10); transition: transform .25s, box-shadow .25s; }
+    .service-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(74,20,140,.18); }
+    .service-icon { width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+
+    /* ── Route timeline ── */
+    .route-stop { position: relative; }
+    .route-dot { width: 52px; height: 52px; border-radius: 50%; background: var(--purple-main); border: 3px solid var(--yellow); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.25rem; }
+    .route-dot.active { background: var(--yellow); color: var(--purple-dark); }
+    .route-line { flex: 1; height: 3px; background: linear-gradient(90deg, var(--purple-main), var(--yellow)); }
+
+    /* ── Simluador modal ── */
+    #simulator-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(20,8,40,.75); backdrop-filter: blur(4px); }
+    #simulator-box { background: #fff; border-radius: 1.25rem; max-width: 640px; width: calc(100% - 2rem); max-height: 90vh; overflow-y: auto; }
+    .step-dot { width: 30px; height: 30px; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; color: #6b7280; transition: background .3s, color .3s; }
+    .step-dot.done { background: var(--yellow); color: var(--purple-dark); }
+    .step-dot.active { background: var(--purple-main); color: #fff; }
+    .sim-step { display: none; }
+    .sim-step.active { display: block; }
+
+    /* Seat map */
+    .seat { width: 38px; height: 38px; border-radius: 8px; border: 2px solid #d1d5db; background: #f3f4f6; cursor: pointer; transition: background .2s, border-color .2s; font-size: .65rem; font-weight: 600; color: #6b7280; display: flex; align-items: center; justify-content: center; }
+    .seat.taken { background: #e5e7eb; border-color: #d1d5db; cursor: not-allowed; color: #9ca3af; }
+    .seat.selected { background: var(--yellow); border-color: #d97706; color: var(--purple-dark); }
+    .seat.available:hover { background: #c4b5fd; border-color: var(--purple-main); }
+
+    /* Star rating */
+    .star { font-size: 2.5rem; cursor: pointer; color: #d1d5db; transition: color .15s; user-select: none; }
+    .star.lit { color: var(--yellow); }
+
+    /* Bus progress bar */
+    @keyframes bus-move { from { width: 0% } to { width: 100% } }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--purple-main), var(--yellow)); border-radius: 999px; animation: bus-move 8s linear forwards; }
+
+    /* CTA button */
+    .btn-yellow { background: var(--yellow); color: var(--purple-dark); font-weight: 700; border-radius: 999px; transition: filter .2s, transform .15s; }
+    .btn-yellow:hover { filter: brightness(1.08); transform: scale(1.03); }
+    .btn-purple { background: var(--purple-main); color: #fff; font-weight: 700; border-radius: 999px; transition: filter .2s; }
+    .btn-purple:hover { filter: brightness(1.15); }
+
+    /* Footer */
+    #footer { background: var(--purple-dark); }
+
+    /* Mobile nav */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: flex; }
+
+    /* QR pattern */
+    .qr-cell { width: 6px; height: 6px; }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .55s ease, transform .55s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body class="bg-white overflow-x-hidden">
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#hero" class="flex items-center gap-2 group">
+      <div class="w-9 h-9 rounded-full bg-yellow-400 flex items-center justify-center font-black text-purple-900 text-sm select-none">SM</div>
+      <span class="text-white font-black text-xl tracking-tight">SABI <span class="text-yellow-400">MOVE</span></span>
+    </a>
+    <!-- Desktop links -->
+    <div class="hidden md:flex items-center gap-6">
+      <a href="#hero"      class="nav-link">Inicio</a>
+      <a href="#nosotros"  class="nav-link">Nosotros</a>
+      <a href="#servicios" class="nav-link">Servicios</a>
+      <a href="#rutas"     class="nav-link">Rutas</a>
+      <a href="#valores"   class="nav-link">Valores</a>
+      <a href="#contacto"  class="nav-link">Contacto</a>
+    </div>
+    <!-- WhatsApp CTA -->
+    <a href="https://wa.me/51999999999" target="_blank"
+       class="hidden md:flex items-center gap-2 btn-yellow px-4 py-2 text-sm">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.555 4.122 1.527 5.857L.057 23.882l6.155-1.614A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.894a9.887 9.887 0 01-5.031-1.378l-.361-.214-3.735.979.997-3.645-.235-.374A9.861 9.861 0 012.108 12C2.108 6.58 6.58 2.108 12 2.108c5.419 0 9.892 4.472 9.892 9.892 0 5.419-4.473 9.894-9.892 9.894z"/></svg>
+      Escríbenos
+    </a>
+    <!-- Hamburger -->
+    <button id="hamburger" class="md:hidden text-white" aria-label="Menú">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="flex-col bg-purple-950 px-4 pb-4 gap-3 md:hidden">
+    <a href="#hero"      class="nav-link py-2 border-b border-purple-800">Inicio</a>
+    <a href="#nosotros"  class="nav-link py-2 border-b border-purple-800">Nosotros</a>
+    <a href="#servicios" class="nav-link py-2 border-b border-purple-800">Servicios</a>
+    <a href="#rutas"     class="nav-link py-2 border-b border-purple-800">Rutas</a>
+    <a href="#valores"   class="nav-link py-2 border-b border-purple-800">Valores</a>
+    <a href="#contacto"  class="nav-link py-2">Contacto</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════ -->
+<section id="hero" class="flex items-center pt-20">
+  <div class="max-w-7xl mx-auto px-4 py-20 grid md:grid-cols-2 gap-12 items-center relative z-10">
+    <!-- Text -->
+    <div>
+      <span class="inline-block bg-yellow-400 text-purple-900 text-xs font-bold px-3 py-1 rounded-full mb-5 uppercase tracking-widest">🚌 Cusco · Universidad Continental</span>
+      <h1 class="hero-title mb-5">
+        Viaja seguro,<br/>llega a tiempo,<br/>
+        <span class="hero-accent">disfruta el camino.</span>
+      </h1>
+      <p class="text-purple-200 text-lg mb-8 leading-relaxed max-w-lg">
+        Tu camino seguro hacia la <strong class="text-white">Universidad Continental – Sede San Jerónimo</strong>. Transporte moderno, puntual y confortable para estudiantes, docentes y personal administrativo en Cusco.
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <button onclick="openSimulator()"
+          class="btn-yellow px-7 py-3.5 text-base shadow-xl shadow-yellow-400/20 flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Reservar Asiento
+        </button>
+        <a href="#servicios" class="btn-purple px-7 py-3.5 text-base flex items-center gap-2">
+          Ver Servicios
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </a>
+      </div>
+      <!-- Trust badges -->
+      <div class="flex flex-wrap gap-4 mt-10">
+        <div class="flex items-center gap-2 text-purple-200 text-sm"><span class="text-yellow-400 text-lg">✓</span> 100% Seguro</div>
+        <div class="flex items-center gap-2 text-purple-200 text-sm"><span class="text-yellow-400 text-lg">✓</span> GPS en tiempo real</div>
+        <div class="flex items-center gap-2 text-purple-200 text-sm"><span class="text-yellow-400 text-lg">✓</span> Calefacción incluida</div>
+      </div>
+    </div>
+    <!-- Bus illustration -->
+    <div class="bus-wrap flex justify-center">
+      <svg class="bus-svg w-full max-w-lg drop-shadow-2xl" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg">
+        <!-- Road -->
+        <rect x="0" y="255" width="520" height="45" rx="0" fill="#1a1035"/>
+        <rect x="40" y="272" width="60" height="6" rx="3" fill="#FFCC00" opacity=".6"/>
+        <rect x="140" y="272" width="60" height="6" rx="3" fill="#FFCC00" opacity=".6"/>
+        <rect x="240" y="272" width="60" height="6" rx="3" fill="#FFCC00" opacity=".6"/>
+        <rect x="340" y="272" width="60" height="6" rx="3" fill="#FFCC00" opacity=".6"/>
+        <rect x="440" y="272" width="60" height="6" rx="3" fill="#FFCC00" opacity=".6"/>
+        <!-- Bus body -->
+        <rect x="20" y="90" width="460" height="165" rx="20" fill="#4A148C"/>
+        <!-- Side stripe yellow -->
+        <rect x="20" y="195" width="460" height="22" rx="0" fill="#FFCC00"/>
+        <rect x="20" y="195" width="460" height="8" rx="0" fill="#d4a800"/>
+        <!-- Windshield -->
+        <rect x="395" y="108" width="75" height="70" rx="10" fill="#a5f3fc" opacity=".85"/>
+        <!-- Windows row -->
+        <rect x="50"  y="108" width="55" height="50" rx="8" fill="#a5f3fc" opacity=".8"/>
+        <rect x="120" y="108" width="55" height="50" rx="8" fill="#a5f3fc" opacity=".8"/>
+        <rect x="190" y="108" width="55" height="50" rx="8" fill="#a5f3fc" opacity=".8"/>
+        <rect x="260" y="108" width="55" height="50" rx="8" fill="#a5f3fc" opacity=".8"/>
+        <rect x="330" y="108" width="55" height="50" rx="8" fill="#a5f3fc" opacity=".8"/>
+        <!-- Door -->
+        <rect x="50" y="168" width="55" height="52" rx="6" fill="#380e6a"/>
+        <rect x="65" y="178" width="10" height="32" rx="3" fill="#7c3aed" opacity=".5"/>
+        <rect x="80" y="178" width="10" height="32" rx="3" fill="#7c3aed" opacity=".5"/>
+        <!-- SABI MOVE logo on bus -->
+        <text x="230" y="175" text-anchor="middle" font-size="20" font-weight="900" fill="#FFCC00" font-family="Inter,sans-serif">SABI MOVE</text>
+        <!-- UC logo circle -->
+        <circle cx="480" cy="165" r="20" fill="#fff" opacity=".1"/>
+        <text x="480" y="169" text-anchor="middle" font-size="9" font-weight="700" fill="#FFCC00" font-family="Inter,sans-serif">UC</text>
+        <!-- Headlights -->
+        <ellipse cx="490" cy="210" rx="16" ry="10" fill="#fef08a" opacity=".9"/>
+        <ellipse cx="490" cy="210" rx="8" ry="5" fill="#fff"/>
+        <!-- Wheels -->
+        <circle cx="120" cy="258" r="32" fill="#1e1b4b"/>
+        <circle cx="120" cy="258" r="20" fill="#374151"/>
+        <circle cx="120" cy="258" r="10" fill="#6366f1" opacity=".6"/>
+        <circle cx="380" cy="258" r="32" fill="#1e1b4b"/>
+        <circle cx="380" cy="258" r="20" fill="#374151"/>
+        <circle cx="380" cy="258" r="10" fill="#6366f1" opacity=".6"/>
+        <!-- Passengers silhouettes -->
+        <circle cx="85" cy="128" r="10" fill="#c4b5fd" opacity=".7"/>
+        <rect x="76" y="138" width="18" height="20" rx="5" fill="#c4b5fd" opacity=".5"/>
+        <circle cx="150" cy="128" r="10" fill="#ddd6fe" opacity=".7"/>
+        <rect x="141" y="138" width="18" height="20" rx="5" fill="#ddd6fe" opacity=".5"/>
+        <!-- Stars above bus -->
+        <text x="60" y="70" font-size="14" fill="#FFCC00" opacity=".8">★★★★★</text>
+        <text x="190" y="65" fill="#c4b5fd" font-size="11" opacity=".7" font-family="Inter,sans-serif">+500 estudiantes felices</text>
+      </svg>
+    </div>
+  </div>
+  <!-- Wave divider -->
+  <div class="absolute bottom-0 left-0 right-0 overflow-hidden leading-none">
+    <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#ffffff"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PILARES DE CONFIANZA
+════════════════════════════════════════════ -->
+<section class="py-16 bg-white">
+  <div class="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-5">
+    <!-- Seguro -->
+    <div class="pillar p-6 text-center reveal">
+      <div class="text-yellow-400 text-3xl mb-3">🛡️</div>
+      <h3 class="text-white font-bold text-sm uppercase tracking-widest mb-1">Seguro</h3>
+      <p class="text-purple-300 text-xs leading-relaxed">Priorizamos tu seguridad en cada viaje, con cámaras y GPS.</p>
+    </div>
+    <!-- Puntual -->
+    <div class="pillar p-6 text-center reveal">
+      <div class="text-yellow-400 text-3xl mb-3">⏱️</div>
+      <h3 class="text-white font-bold text-sm uppercase tracking-widest mb-1">Puntual</h3>
+      <p class="text-purple-300 text-xs leading-relaxed">Cumplimos con los horarios establecidos sin excusas.</p>
+    </div>
+    <!-- Cómodo -->
+    <div class="pillar p-6 text-center reveal">
+      <div class="text-yellow-400 text-3xl mb-3">💺</div>
+      <h3 class="text-white font-bold text-sm uppercase tracking-widest mb-1">Cómodo</h3>
+      <p class="text-purple-300 text-xs leading-relaxed">Buses modernos con asientos reclinables y calefacción.</p>
+    </div>
+    <!-- Confiable -->
+    <div class="pillar p-6 text-center reveal">
+      <div class="text-yellow-400 text-3xl mb-3">🤝</div>
+      <h3 class="text-white font-bold text-sm uppercase tracking-widest mb-1">Confiable</h3>
+      <p class="text-purple-300 text-xs leading-relaxed">Comprometidos con tu tranquilidad todos los días.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SOBRE NOSOTROS
+════════════════════════════════════════════ -->
+<section id="nosotros" class="py-20 bg-gray-50">
+  <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-14 items-center">
+    <div class="reveal">
+      <span class="text-xs font-bold uppercase tracking-widest text-purple-600 mb-3 block">¿Quiénes somos?</span>
+      <h2 class="text-3xl font-black text-purple-900 mb-2">SOBRE <span class="text-yellow-500">NOSOTROS</span></h2>
+      <div class="w-12 h-1 bg-yellow-400 rounded mb-5"></div>
+      <p class="text-gray-600 leading-relaxed mb-4">
+        <strong class="text-purple-900">SABI MOVE</strong> es una empresa de transporte universitario enfocada en brindar un servicio de calidad a la comunidad de la <strong>Universidad Continental – Sede San Jerónimo, Cusco</strong>.
+      </p>
+      <p class="text-gray-600 leading-relaxed mb-4">
+        Nacemos como solución al caótico tráfico de la <em>Av. de la Cultura</em> y la zona de San Jerónimo: ofrecemos rutas estratégicas con monitoreo constante, coordinación eficiente de horarios y buses equipados con calefacción para el frío cusqueño.
+      </p>
+      <p class="text-gray-600 leading-relaxed mb-6">
+        Nuestro compromiso es que llegues puntual a clase, con energía y comodidad, sin preocuparte por el tráfico ni por el clima de altura.
+      </p>
+      <div class="flex gap-8">
+        <div><p class="text-3xl font-black text-purple-800">500+</p><p class="text-sm text-gray-500">Estudiantes diarios</p></div>
+        <div><p class="text-3xl font-black text-purple-800">4</p><p class="text-sm text-gray-500">Rutas en Cusco</p></div>
+        <div><p class="text-3xl font-black text-purple-800">98%</p><p class="text-sm text-gray-500">Puntualidad</p></div>
+      </div>
+    </div>
+    <!-- Illustration card -->
+    <div class="reveal flex justify-center">
+      <div class="rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-purple-800 to-purple-950 p-8 w-full max-w-sm text-center text-white relative">
+        <div class="text-6xl mb-4">🎓</div>
+        <h3 class="font-black text-xl mb-2">Tu campus, tu ruta</h3>
+        <p class="text-purple-200 text-sm mb-5">Desde el centro de Cusco hasta San Jerónimo, sin escalas complicadas.</p>
+        <div class="bg-purple-700 rounded-xl p-4 text-left text-sm space-y-2">
+          <p class="flex items-center gap-2"><span class="text-yellow-400">📍</span> Tío / Av. de la Cultura</p>
+          <p class="flex items-center gap-2"><span class="text-yellow-400">📍</span> Marcavalle</p>
+          <p class="flex items-center gap-2"><span class="text-yellow-400">📍</span> San Jerónimo</p>
+          <p class="flex items-center gap-2"><span class="text-yellow-400">🏛️</span> Campus UC San Jerónimo</p>
+        </div>
+        <div class="absolute top-4 right-4 bg-yellow-400 text-purple-900 text-xs font-bold px-2 py-1 rounded-full">CUSCO</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     NUESTROS SERVICIOS
+════════════════════════════════════════════ -->
+<section id="servicios" class="py-20 bg-white">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="text-center mb-12 reveal">
+      <span class="text-xs font-bold uppercase tracking-widest text-purple-500 mb-2 block">¿Qué ofrecemos?</span>
+      <h2 class="text-3xl font-black text-purple-900">NUESTROS <span class="text-yellow-500">SERVICIOS</span></h2>
+      <div class="w-12 h-1 bg-yellow-400 rounded mx-auto mt-3"></div>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+      <!-- Card 1 -->
+      <div class="service-card p-7 reveal">
+        <div class="service-icon bg-purple-100 mb-4"><span class="text-2xl">🚌</span></div>
+        <h3 class="font-bold text-purple-900 text-base mb-2">Transporte Seguro y Puntual</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Llegamos a tiempo con total seguridad, cada mañana y cada tarde. Sin demoras, sin excusas.</p>
+        <div class="w-8 h-0.5 bg-yellow-400 rounded mt-4"></div>
+      </div>
+      <!-- Card 2 -->
+      <div class="service-card p-7 reveal">
+        <div class="service-icon bg-yellow-50 mb-4"><span class="text-2xl">🗺️</span></div>
+        <h3 class="font-bold text-purple-900 text-base mb-2">Rutas Estratégicas</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Evitamos el congestionamiento de la Av. de la Cultura con rutas optimizadas directas al campus.</p>
+        <div class="w-8 h-0.5 bg-yellow-400 rounded mt-4"></div>
+      </div>
+      <!-- Card 3 -->
+      <div class="service-card p-7 reveal">
+        <div class="service-icon bg-blue-50 mb-4"><span class="text-2xl">📷</span></div>
+        <h3 class="font-bold text-purple-900 text-base mb-2">Monitoreo Constante</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Cámaras de seguridad activas en tiempo real y GPS para tu tranquilidad y la de tu familia.</p>
+        <div class="w-8 h-0.5 bg-yellow-400 rounded mt-4"></div>
+      </div>
+      <!-- Card 4 -->
+      <div class="service-card p-7 reveal">
+        <div class="service-icon bg-orange-50 mb-4"><span class="text-2xl">☕</span></div>
+        <h3 class="font-bold text-purple-900 text-base mb-2">Desayunos a Bordo</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Para los viajes de primera hora. Comienza el día con energía: snack y bebida caliente incluidos.</p>
+        <div class="w-8 h-0.5 bg-yellow-400 rounded mt-4"></div>
+      </div>
+      <!-- Card 5 -->
+      <div class="service-card p-7 reveal">
+        <div class="service-icon bg-indigo-50 mb-4"><span class="text-2xl">📺</span></div>
+        <h3 class="font-bold text-purple-900 text-base mb-2">Pantallas Digitales</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Entretenimiento e información académica durante el viaje. Repasa tus apuntes o relájate.</p>
+        <div class="w-8 h-0.5 bg-yellow-400 rounded mt-4"></div>
+      </div>
+      <!-- Card 6 -->
+      <div class="service-card p-7 reveal">
+        <div class="service-icon bg-green-50 mb-4"><span class="text-2xl">❄️</span></div>
+        <h3 class="font-bold text-purple-900 text-base mb-2">Buses Modernos y Cómodos</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Asientos reclinables y calefacción para el frío cusqueño. Un viaje limpio, confortable y sin estrés.</p>
+        <div class="w-8 h-0.5 bg-yellow-400 rounded mt-4"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     NUESTRAS RUTAS
+════════════════════════════════════════════ -->
+<section id="rutas" class="py-20" style="background: linear-gradient(135deg,#2E1A47 0%,#4A148C 100%);">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="text-center mb-12 reveal">
+      <span class="text-xs font-bold uppercase tracking-widest text-yellow-400 mb-2 block">Ruta Troncal</span>
+      <h2 class="text-3xl font-black text-white">NUESTRAS <span class="text-yellow-400">RUTAS</span></h2>
+      <div class="w-12 h-1 bg-yellow-400 rounded mx-auto mt-3"></div>
+      <p class="text-purple-200 mt-4 max-w-lg mx-auto text-sm">Sigue el trayecto desde el corazón de Cusco hasta el campus universitario de San Jerónimo.</p>
+    </div>
+
+    <!-- Timeline desktop -->
+    <div class="hidden md:flex items-center gap-0 reveal">
+      <div class="route-stop flex flex-col items-center w-1/4">
+        <div class="route-dot active mb-3">🚏</div>
+        <p class="text-yellow-400 font-bold text-sm text-center">Tío / Av. de la Cultura</p>
+        <p class="text-purple-300 text-xs mt-1 text-center">Paradero principal</p>
+        <p class="text-yellow-300 text-xs font-semibold mt-1">6:45 AM · 1:00 PM</p>
+      </div>
+      <div class="route-line flex-1"></div>
+      <div class="route-stop flex flex-col items-center w-1/4">
+        <div class="route-dot mb-3">📍</div>
+        <p class="text-white font-bold text-sm text-center">Marcavalle</p>
+        <p class="text-purple-300 text-xs mt-1 text-center">+5 min</p>
+        <p class="text-yellow-300 text-xs font-semibold mt-1">6:50 AM · 1:05 PM</p>
+      </div>
+      <div class="route-line flex-1"></div>
+      <div class="route-stop flex flex-col items-center w-1/4">
+        <div class="route-dot mb-3">📍</div>
+        <p class="text-white font-bold text-sm text-center">San Jerónimo</p>
+        <p class="text-purple-300 text-xs mt-1 text-center">Paradero Continental</p>
+        <p class="text-yellow-300 text-xs font-semibold mt-1">7:05 AM · 1:20 PM</p>
+      </div>
+      <div class="route-line flex-1"></div>
+      <div class="route-stop flex flex-col items-center w-1/4">
+        <div class="route-dot active mb-3">🏛️</div>
+        <p class="text-yellow-400 font-bold text-sm text-center">Campus UC</p>
+        <p class="text-purple-300 text-xs mt-1 text-center">Sede San Jerónimo</p>
+        <p class="text-yellow-300 text-xs font-semibold mt-1">7:15 AM · 1:30 PM</p>
+      </div>
+    </div>
+
+    <!-- Timeline mobile -->
+    <div class="md:hidden space-y-4 reveal">
+      <div class="flex items-center gap-4 bg-purple-800 bg-opacity-50 rounded-xl p-4">
+        <div class="route-dot active flex-shrink-0">🚏</div>
+        <div><p class="text-yellow-400 font-bold text-sm">Tío / Av. de la Cultura</p><p class="text-purple-200 text-xs">6:45 AM · 1:00 PM</p></div>
+      </div>
+      <div class="flex items-center gap-4 bg-purple-800 bg-opacity-30 rounded-xl p-4">
+        <div class="route-dot flex-shrink-0">📍</div>
+        <div><p class="text-white font-bold text-sm">Marcavalle</p><p class="text-purple-200 text-xs">6:50 AM · 1:05 PM</p></div>
+      </div>
+      <div class="flex items-center gap-4 bg-purple-800 bg-opacity-30 rounded-xl p-4">
+        <div class="route-dot flex-shrink-0">📍</div>
+        <div><p class="text-white font-bold text-sm">San Jerónimo – Paradero Continental</p><p class="text-purple-200 text-xs">7:05 AM · 1:20 PM</p></div>
+      </div>
+      <div class="flex items-center gap-4 bg-purple-800 bg-opacity-50 rounded-xl p-4">
+        <div class="route-dot active flex-shrink-0">🏛️</div>
+        <div><p class="text-yellow-400 font-bold text-sm">Campus UC – San Jerónimo</p><p class="text-purple-200 text-xs">7:15 AM · 1:30 PM</p></div>
+      </div>
+    </div>
+
+    <div class="text-center mt-10 reveal">
+      <button onclick="openSimulator()" class="btn-yellow px-8 py-3.5 text-sm inline-flex items-center gap-2">
+        Ver todas las rutas
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     VALORES
+════════════════════════════════════════════ -->
+<section id="valores" class="py-20 bg-gray-50">
+  <div class="max-w-4xl mx-auto px-4 text-center">
+    <div class="reveal">
+      <span class="text-xs font-bold uppercase tracking-widest text-purple-500 mb-2 block">Lo que nos guía</span>
+      <h2 class="text-3xl font-black text-purple-900">NUESTROS <span class="text-yellow-500">VALORES</span></h2>
+      <div class="w-12 h-1 bg-yellow-400 rounded mx-auto mt-3 mb-10"></div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-6 reveal">
+      <div class="flex flex-col items-center gap-2">
+        <div class="w-14 h-14 rounded-full border-2 border-yellow-400 flex items-center justify-center text-2xl bg-yellow-50">🙌</div>
+        <p class="text-sm font-bold text-purple-900">Responsabilidad</p>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <div class="w-14 h-14 rounded-full border-2 border-yellow-400 flex items-center justify-center text-2xl bg-yellow-50">🛡️</div>
+        <p class="text-sm font-bold text-purple-900">Seguridad</p>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <div class="w-14 h-14 rounded-full border-2 border-yellow-400 flex items-center justify-center text-2xl bg-yellow-50">🤝</div>
+        <p class="text-sm font-bold text-purple-900">Compromiso</p>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <div class="w-14 h-14 rounded-full border-2 border-yellow-400 flex items-center justify-center text-2xl bg-yellow-50">💼</div>
+        <p class="text-sm font-bold text-purple-900">Profesionalismo</p>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <div class="w-14 h-14 rounded-full border-2 border-yellow-400 flex items-center justify-center text-2xl bg-yellow-50">💛</div>
+        <p class="text-sm font-bold text-purple-900">Respeto</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CTA BANNER
+════════════════════════════════════════════ -->
+<section class="py-16 bg-yellow-400">
+  <div class="max-w-3xl mx-auto px-4 text-center reveal">
+    <h2 class="text-2xl md:text-3xl font-black text-purple-900 mb-3">¿Listo para viajar con SABI MOVE?</h2>
+    <p class="text-purple-700 mb-7 text-base">Reserva tu asiento ahora y empieza a disfrutar el camino hacia tu universidad.</p>
+    <button onclick="openSimulator()" class="btn-purple px-9 py-4 text-base shadow-lg">
+      Reservar mi asiento →
+    </button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CONTACTO / FOOTER
+════════════════════════════════════════════ -->
+<footer id="contacto" class="py-14" style="background:#2E1A47;">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="grid md:grid-cols-3 gap-10 mb-10">
+      <!-- Brand -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-9 h-9 rounded-full bg-yellow-400 flex items-center justify-center font-black text-purple-900 text-sm">SM</div>
+          <span class="text-white font-black text-xl">SABI <span class="text-yellow-400">MOVE</span></span>
+        </div>
+        <p class="text-purple-300 text-sm leading-relaxed">Transporte universitario seguro, puntual y confortable para la comunidad de la Universidad Continental – Cusco.</p>
+      </div>
+      <!-- Links -->
+      <div>
+        <h4 class="text-yellow-400 font-bold text-sm uppercase tracking-widest mb-4">Navegación</h4>
+        <ul class="space-y-2 text-purple-300 text-sm">
+          <li><a href="#hero"      class="hover:text-yellow-400 transition-colors">Inicio</a></li>
+          <li><a href="#nosotros"  class="hover:text-yellow-400 transition-colors">Nosotros</a></li>
+          <li><a href="#servicios" class="hover:text-yellow-400 transition-colors">Servicios</a></li>
+          <li><a href="#rutas"     class="hover:text-yellow-400 transition-colors">Rutas</a></li>
+          <li><a href="#valores"   class="hover:text-yellow-400 transition-colors">Valores</a></li>
+        </ul>
+      </div>
+      <!-- Contact -->
+      <div>
+        <h4 class="text-yellow-400 font-bold text-sm uppercase tracking-widest mb-4">Contáctanos</h4>
+        <ul class="space-y-3 text-purple-300 text-sm">
+          <li class="flex items-center gap-3">
+            <span class="text-green-400 text-lg">📱</span>
+            <div><p class="text-white font-semibold">WhatsApp</p><p>999 999 999</p></div>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="text-yellow-400 text-lg">📸</span>
+            <div><p class="text-white font-semibold">Instagram</p><p>@sabimove</p></div>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="text-blue-400 text-lg">✉️</span>
+            <div><p class="text-white font-semibold">Correo</p><p>sabimove.cusco@uc.edu.pe</p></div>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="text-purple-300 text-lg">🌐</span>
+            <div><p class="text-white font-semibold">Web</p><p>www.sabimove.pe</p></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-purple-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-3">
+      <p class="text-purple-400 text-xs">© 2026 SABI MOVE – Cusco, Perú. Todos los derechos reservados.</p>
+      <p class="text-purple-500 text-xs">Solución de transporte para la <span class="text-purple-300">Universidad Continental</span></p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════
+     SIMULADOR MODAL (6 PASOS)
+════════════════════════════════════════════ -->
+<div id="simulator-modal" class="flex items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div id="simulator-box" class="w-full shadow-2xl">
+
+    <!-- Modal header -->
+    <div class="sticky top-0 z-10 px-6 py-4 border-b flex items-center justify-between" style="background:#4A148C;">
+      <div class="flex items-center gap-3">
+        <span class="text-yellow-400 text-xl">🚌</span>
+        <h2 class="text-white font-black text-lg">Simulador de Viaje — SABI MOVE</h2>
+      </div>
+      <button onclick="closeSimulator()" class="text-purple-200 hover:text-white transition-colors" aria-label="Cerrar">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="px-6 py-4 border-b bg-gray-50">
+      <div class="flex items-center justify-between gap-1">
+        <div id="sd1" class="step-dot active">1</div>
+        <div class="flex-1 h-0.5 bg-gray-200" id="sl1"></div>
+        <div id="sd2" class="step-dot">2</div>
+        <div class="flex-1 h-0.5 bg-gray-200" id="sl2"></div>
+        <div id="sd3" class="step-dot">3</div>
+        <div class="flex-1 h-0.5 bg-gray-200" id="sl3"></div>
+        <div id="sd4" class="step-dot">4</div>
+        <div class="flex-1 h-0.5 bg-gray-200" id="sl4"></div>
+        <div id="sd5" class="step-dot">5</div>
+        <div class="flex-1 h-0.5 bg-gray-200" id="sl5"></div>
+        <div id="sd6" class="step-dot">6</div>
+      </div>
+      <div class="flex justify-between mt-1 text-xs text-gray-400 px-0">
+        <span>Registro</span><span>Horarios</span><span>Asiento</span><span>Pago</span><span>Seguimiento</span><span>Calificar</span>
+      </div>
+    </div>
+
+    <!-- Steps content -->
+    <div class="p-6">
+
+      <!-- ── PASO 1: REGISTRO ── -->
+      <div id="step1" class="sim-step active">
+        <h3 class="font-black text-purple-900 text-xl mb-1">Paso 1 — Registro</h3>
+        <p class="text-gray-500 text-sm mb-5">Ingresa tus datos para crear tu cuenta SABI MOVE.</p>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Nombre completo *</label>
+            <input id="s1-nombre" type="text" placeholder="Ej. Ana García Quispe"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"/>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Correo institucional *</label>
+            <input id="s1-correo" type="email" placeholder="tuusuario@continental.edu.pe"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"/>
+            <p class="text-xs text-gray-400 mt-1">Debe terminar en @continental.edu.pe</p>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Sede</label>
+            <select class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
+              <option value="cusco" selected>Cusco – San Jerónimo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Carrera</label>
+            <select class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
+              <option>Ingeniería Industrial</option>
+              <option>Ingeniería Civil</option>
+              <option>Administración de Empresas</option>
+              <option>Contabilidad</option>
+              <option>Derecho</option>
+              <option>Otra</option>
+            </select>
+          </div>
+        </div>
+        <div id="s1-error" class="hidden mt-3 text-red-600 text-sm font-medium"></div>
+        <button onclick="nextStep(1)" class="btn-yellow mt-6 w-full py-3 text-sm">Continuar →</button>
+      </div>
+
+      <!-- ── PASO 2: HORARIOS ── -->
+      <div id="step2" class="sim-step">
+        <h3 class="font-black text-purple-900 text-xl mb-1">Paso 2 — Consulta de Horarios</h3>
+        <p class="text-gray-500 text-sm mb-5">Elige tu paradero de origen y el horario que necesitas.</p>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Paradero de origen</label>
+            <select id="s2-paradero" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
+              <option value="tio">Tío / Av. de la Cultura</option>
+              <option value="marcavalle">Marcavalle</option>
+              <option value="sanseb">San Sebastián</option>
+              <option value="sanjero">San Jerónimo – Paradero Continental</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Turno y horario</label>
+            <div class="grid grid-cols-2 gap-3">
+              <label id="h1" class="border-2 border-purple-500 rounded-xl p-3 cursor-pointer bg-purple-50 text-center transition-colors">
+                <input type="radio" name="horario" value="0645" class="hidden" checked/>
+                <p class="text-xs text-gray-500 mb-1">🌅 Matutino</p>
+                <p class="font-black text-purple-900 text-lg">06:45 AM</p>
+                <p class="text-xs text-gray-400">Lunes a Sábado</p>
+              </label>
+              <label id="h2" class="border-2 border-gray-200 rounded-xl p-3 cursor-pointer text-center transition-colors hover:border-purple-300">
+                <input type="radio" name="horario" value="0745" class="hidden"/>
+                <p class="text-xs text-gray-500 mb-1">🌅 Matutino</p>
+                <p class="font-black text-purple-900 text-lg">07:45 AM</p>
+                <p class="text-xs text-gray-400">Lunes a Sábado</p>
+              </label>
+              <label id="h3" class="border-2 border-gray-200 rounded-xl p-3 cursor-pointer text-center transition-colors hover:border-purple-300">
+                <input type="radio" name="horario" value="1315" class="hidden"/>
+                <p class="text-xs text-gray-500 mb-1">🌇 Vespertino</p>
+                <p class="font-black text-purple-900 text-lg">01:15 PM</p>
+                <p class="text-xs text-gray-400">Lunes a Viernes</p>
+              </label>
+              <label id="h4" class="border-2 border-gray-200 rounded-xl p-3 cursor-pointer text-center transition-colors hover:border-purple-300">
+                <input type="radio" name="horario" value="1800" class="hidden"/>
+                <p class="text-xs text-gray-500 mb-1">🌆 Nocturno</p>
+                <p class="font-black text-purple-900 text-lg">06:00 PM</p>
+                <p class="text-xs text-gray-400">Lunes a Viernes</p>
+              </label>
+            </div>
+          </div>
+          <!-- Info card -->
+          <div class="bg-purple-50 border border-purple-200 rounded-xl p-4 text-sm text-purple-700">
+            <p class="font-semibold mb-1">ℹ️ Duración estimada del viaje</p>
+            <p>Tío → Campus UC: <strong>~30 min</strong> (evitando tráfico de la Av. de la Cultura)</p>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button onclick="prevStep(2)" class="btn-purple flex-1 py-3 text-sm">← Atrás</button>
+          <button onclick="nextStep(2)" class="btn-yellow flex-1 py-3 text-sm">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- ── PASO 3: ASIENTO ── -->
+      <div id="step3" class="sim-step">
+        <h3 class="font-black text-purple-900 text-xl mb-1">Paso 3 — Reserva de Asiento</h3>
+        <p class="text-gray-500 text-sm mb-4">Selecciona tu asiento en el bus. <span class="text-green-600 font-semibold">●</span> Disponible &nbsp; <span class="text-yellow-500 font-semibold">●</span> Seleccionado &nbsp; <span class="text-gray-400 font-semibold">●</span> Ocupado</p>
+        <!-- Seat map -->
+        <div class="bg-gray-50 rounded-xl p-4 overflow-x-auto">
+          <!-- Bus front indicator -->
+          <div class="flex justify-end mb-3">
+            <div class="bg-purple-800 text-white text-xs px-3 py-1 rounded-full">🚌 Frente del bus</div>
+          </div>
+          <div id="seat-grid" class="grid gap-2" style="grid-template-columns: repeat(5, 1fr); max-width:260px; margin:0 auto;">
+            <!-- Generated by JS -->
+          </div>
+          <div class="text-center mt-3 text-xs text-gray-400">
+            Asiento seleccionado: <span id="selected-seat-label" class="font-bold text-purple-700">—</span>
+          </div>
+        </div>
+        <div id="s3-error" class="hidden mt-2 text-red-600 text-sm font-medium"></div>
+        <div class="flex gap-3 mt-5">
+          <button onclick="prevStep(3)" class="btn-purple flex-1 py-3 text-sm">← Atrás</button>
+          <button onclick="nextStep(3)" class="btn-yellow flex-1 py-3 text-sm">Confirmar asiento →</button>
+        </div>
+      </div>
+
+      <!-- ── PASO 4: PAGO ── -->
+      <div id="step4" class="sim-step">
+        <h3 class="font-black text-purple-900 text-xl mb-1">Paso 4 — Pago Digital</h3>
+        <p class="text-gray-500 text-sm mb-5">Escanea el código QR con Yape o Pluxee para completar tu pago.</p>
+        <div class="flex flex-col items-center gap-4">
+          <!-- Ticket summary -->
+          <div class="w-full bg-purple-50 border border-purple-200 rounded-xl p-4 text-sm space-y-1">
+            <div class="flex justify-between"><span class="text-gray-500">Pasajero:</span><span class="font-semibold text-purple-900" id="pay-nombre">—</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Ruta:</span><span class="font-semibold text-purple-900" id="pay-ruta">—</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Horario:</span><span class="font-semibold text-purple-900" id="pay-hora">—</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Asiento:</span><span class="font-semibold text-purple-900" id="pay-seat">—</span></div>
+            <div class="border-t border-purple-200 pt-2 mt-2 flex justify-between text-base">
+              <span class="font-bold text-purple-900">Total:</span>
+              <span class="font-black text-purple-800">S/ 3.50</span>
+            </div>
+          </div>
+          <!-- QR simulado -->
+          <div class="bg-white border-2 border-purple-300 rounded-xl p-4 flex flex-col items-center gap-2">
+            <p class="text-xs font-bold text-purple-600 uppercase tracking-widest mb-1">Yape / Pluxee</p>
+            <svg id="qr-svg" viewBox="0 0 90 90" width="140" height="140" xmlns="http://www.w3.org/2000/svg" class="rounded"></svg>
+            <p class="text-xs text-gray-400">Código QR simulado – S/ 3.50</p>
+          </div>
+          <!-- Pay button -->
+          <button id="pay-btn" onclick="confirmPay()" class="btn-yellow w-full py-3 text-sm">✅ Confirmar Pago Simulado</button>
+          <!-- Ticket (hidden until paid) -->
+          <div id="ticket" class="hidden w-full bg-gradient-to-br from-purple-800 to-purple-950 rounded-2xl p-5 text-white text-center">
+            <p class="text-yellow-400 font-black text-lg mb-1">🎫 Ticket Digital de Abordaje</p>
+            <p class="text-purple-200 text-xs mb-4">SABI MOVE – Universidad Continental Cusco</p>
+            <div class="bg-purple-700 rounded-xl p-3 space-y-1 text-sm text-left mb-4">
+              <p>👤 <strong id="tk-nombre">—</strong></p>
+              <p>🚌 Ruta: <strong id="tk-ruta">—</strong></p>
+              <p>⏰ Horario: <strong id="tk-hora">—</strong></p>
+              <p>💺 Asiento: <strong id="tk-seat">—</strong></p>
+            </div>
+            <p class="text-yellow-400 font-black text-2xl tracking-widest" id="tk-code">—</p>
+            <p class="text-purple-300 text-xs mt-1">Código de abordaje</p>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-5">
+          <button onclick="prevStep(4)" class="btn-purple flex-1 py-3 text-sm" id="back4">← Atrás</button>
+          <button onclick="nextStep(4)" id="continue4" class="hidden btn-yellow flex-1 py-3 text-sm">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- ── PASO 5: SEGUIMIENTO ── -->
+      <div id="step5" class="sim-step">
+        <h3 class="font-black text-purple-900 text-xl mb-1">Paso 5 — Seguimiento del Recorrido</h3>
+        <p class="text-gray-500 text-sm mb-6">Tu bus está en camino. Sigue el recorrido en tiempo real.</p>
+        <!-- Animated bus progress -->
+        <div class="relative">
+          <div class="bg-gray-100 rounded-full h-6 overflow-hidden">
+            <div id="prog-bar" class="progress-bar-fill h-full w-0"></div>
+          </div>
+          <div id="bus-icon" class="absolute top-1/2 -translate-y-1/2 text-xl transition-all duration-500" style="left:0;">🚌</div>
+        </div>
+        <!-- Stops progress -->
+        <div class="flex justify-between mt-3 text-xs font-semibold">
+          <span class="text-purple-600" id="stop-tio">📍 Tío</span>
+          <span class="text-gray-400" id="stop-marc">Marcavalle</span>
+          <span class="text-gray-400" id="stop-sj">San Jerónimo</span>
+          <span class="text-gray-400" id="stop-campus">🏛️ Campus</span>
+        </div>
+        <!-- ETA -->
+        <div class="mt-5 bg-green-50 border border-green-200 rounded-xl p-4 text-center">
+          <p class="text-xs text-gray-500 mb-1">Tiempo estimado de llegada</p>
+          <p class="text-2xl font-black text-green-700" id="eta-timer">00:30</p>
+          <p class="text-xs text-gray-400">Av. de la Cultura → Campus UC San Jerónimo</p>
+        </div>
+        <div class="mt-4 bg-blue-50 border border-blue-200 rounded-xl p-4">
+          <p class="text-sm text-blue-700 font-semibold mb-1">📱 Notificaciones activas</p>
+          <ul id="notif-list" class="text-xs text-blue-600 space-y-1">
+            <li>✅ Bus saliendo de Tío / Av. de la Cultura</li>
+          </ul>
+        </div>
+        <button onclick="nextStep(5)" id="arrive-btn" class="btn-yellow mt-6 w-full py-3 text-sm hidden">Llegamos al campus →</button>
+      </div>
+
+      <!-- ── PASO 6: CALIFICACIÓN ── -->
+      <div id="step6" class="sim-step">
+        <h3 class="font-black text-purple-900 text-xl mb-1">Paso 6 — Calificación del Viaje</h3>
+        <p class="text-gray-500 text-sm mb-6">Tu opinión nos ayuda a mejorar. ¡Gracias por viajar con SABI MOVE!</p>
+        <div class="space-y-6">
+          <div>
+            <p class="font-semibold text-gray-700 mb-2">Comodidad del bus</p>
+            <div class="flex gap-1" id="stars-comod"></div>
+          </div>
+          <div>
+            <p class="font-semibold text-gray-700 mb-2">Puntualidad del servicio</p>
+            <div class="flex gap-1" id="stars-punt"></div>
+          </div>
+          <div>
+            <p class="font-semibold text-gray-700 mb-2">Atención del conductor</p>
+            <div class="flex gap-1" id="stars-aten"></div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Comentario (opcional)</label>
+            <textarea rows="3" placeholder="¿Qué podemos mejorar? Tu comentario es valioso..."
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+          </div>
+        </div>
+        <!-- Thank you (hidden) -->
+        <div id="thanks" class="hidden mt-6 text-center">
+          <div class="text-5xl mb-3">🎉</div>
+          <h3 class="text-xl font-black text-purple-900 mb-2">¡Gracias por tu calificación!</h3>
+          <p class="text-gray-500 text-sm mb-4">Tu feedback ayuda a que SABI MOVE siga mejorando para toda la comunidad UC Cusco.</p>
+          <p class="text-yellow-500 font-bold">¡Hasta el próximo viaje! 🚌</p>
+        </div>
+        <button onclick="submitRating()" id="rate-btn" class="btn-yellow mt-6 w-full py-3 text-sm">Enviar calificación ✓</button>
+        <button onclick="closeSimulator()" id="close-final" class="hidden btn-purple mt-3 w-full py-3 text-sm">Cerrar</button>
+      </div>
+
+    </div><!-- /p-6 -->
+  </div><!-- /#simulator-box -->
+</div><!-- /#simulator-modal -->
+
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+/* ── Hamburger ── */
+document.getElementById('hamburger').addEventListener('click', () => {
+  const m = document.getElementById('mobile-menu');
+  m.classList.toggle('open');
+});
+
+/* ── Scroll-spy navbar ── */
+window.addEventListener('scroll', () => {
+  const nb = document.getElementById('navbar');
+  nb.style.boxShadow = window.scrollY > 10 ? '0 4px 24px rgba(0,0,0,.35)' : '';
+});
+
+/* ── Scroll reveal ── */
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+}, { threshold: 0.12 });
+revealEls.forEach(el => obs.observe(el));
+
+/* ── Horario radio styling ── */
+document.querySelectorAll('input[name="horario"]').forEach(r => {
+  r.addEventListener('change', () => {
+    ['h1','h2','h3','h4'].forEach(id => {
+      const lbl = document.getElementById(id);
+      if (lbl) {
+        lbl.classList.remove('border-purple-500','bg-purple-50');
+        lbl.classList.add('border-gray-200');
+      }
+    });
+    const parentLabel = r.closest('label');
+    if (parentLabel) {
+      parentLabel.classList.add('border-purple-500','bg-purple-50');
+      parentLabel.classList.remove('border-gray-200');
+    }
+  });
+});
+
+/* ════════════════
+   SIMULATOR LOGIC
+   ════════════════ */
+let currentStep = 1;
+let selectedSeat = null;
+let paid = false;
+
+function openSimulator() {
+  currentStep = 1;
+  selectedSeat = null;
+  paid = false;
+  document.getElementById('simulator-modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  showStep(1);
+  buildSeatMap();
+  buildQR();
+  buildStars();
+}
+
+function closeSimulator() {
+  document.getElementById('simulator-modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+// Close on backdrop click
+document.getElementById('simulator-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeSimulator();
+});
+
+function showStep(n) {
+  for (let i = 1; i <= 6; i++) {
+    const el = document.getElementById('step'+i);
+    if (el) el.classList.toggle('active', i === n);
+    const dot = document.getElementById('sd'+i);
+    if (dot) {
+      dot.classList.remove('active','done');
+      if (i < n) dot.classList.add('done');
+      else if (i === n) dot.classList.add('active');
+    }
+    if (i < 6) {
+      const line = document.getElementById('sl'+i);
+      if (line) line.style.background = i < n ? 'var(--yellow)' : '#e5e7eb';
+    }
+  }
+  // Scroll modal box to top
+  document.getElementById('simulator-box').scrollTop = 0;
+  currentStep = n;
+}
+
+function nextStep(from) {
+  if (from === 1) {
+    const nombre = document.getElementById('s1-nombre').value.trim();
+    const correo = document.getElementById('s1-correo').value.trim();
+    const errEl = document.getElementById('s1-error');
+    if (!nombre) { errEl.textContent = 'Por favor ingresa tu nombre.'; errEl.classList.remove('hidden'); return; }
+    if (!correo.endsWith('@continental.edu.pe')) {
+      errEl.textContent = 'El correo debe ser @continental.edu.pe';
+      errEl.classList.remove('hidden'); return;
+    }
+    errEl.classList.add('hidden');
+  }
+  if (from === 3) {
+    const errEl = document.getElementById('s3-error');
+    if (!selectedSeat) { errEl.textContent = 'Selecciona un asiento para continuar.'; errEl.classList.remove('hidden'); return; }
+    errEl.classList.add('hidden');
+    populatePayment();
+  }
+  if (from === 4 && !paid) { return; }
+  if (from === 5) { /* ok */ }
+  showStep(from + 1);
+  if (from + 1 === 5) startTracking();
+}
+
+function prevStep(from) {
+  showStep(from - 1);
+}
+
+/* ── Seat map ── */
+const takenSeats = [2, 5, 9, 14, 17, 22, 27, 30, 33];
+function buildSeatMap() {
+  const grid = document.getElementById('seat-grid');
+  grid.innerHTML = '';
+  selectedSeat = null;
+  document.getElementById('selected-seat-label').textContent = '—';
+  // 7 rows × 4 cols + aisle (col 3 is aisle gap)
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 5; c++) {
+      if (c === 2) {
+        // Aisle spacer
+        const sp = document.createElement('div');
+        sp.className = 'w-full';
+        grid.appendChild(sp);
+        continue;
+      }
+      const n = r * 4 + (c < 2 ? c : c - 1) + 1;
+      const btn = document.createElement('button');
+      btn.className = 'seat ' + (takenSeats.includes(n) ? 'taken' : 'available');
+      btn.textContent = n;
+      btn.disabled = takenSeats.includes(n);
+      btn.addEventListener('click', () => selectSeat(n, btn));
+      grid.appendChild(btn);
+    }
+  }
+}
+
+function selectSeat(n, btn) {
+  document.querySelectorAll('#seat-grid .seat.selected').forEach(b => {
+    b.classList.remove('selected');
+    b.classList.add('available');
+  });
+  btn.classList.add('selected');
+  btn.classList.remove('available');
+  selectedSeat = n;
+  document.getElementById('selected-seat-label').textContent = 'Asiento #' + n;
+  document.getElementById('s3-error').classList.add('hidden');
+}
+
+/* ── QR SVG simulado ── */
+function buildQR() {
+  const svg = document.getElementById('qr-svg');
+  const size = 90, cell = 6;
+  let html = `<rect width="${size}" height="${size}" fill="white"/>`;
+  // Pseudo-random pattern seeded from "SABIMOVE"
+  const seed = [1,0,1,1,0,0,1,0,1,1,0,1,0,1,0,1,0,0,1,1,0,1,0,1,0,1,1,0,1,0,1,1,0,0,1,0,1,1,0,1,
+                0,1,0,1,0,1,0,1,1,0,1,0,1,0,1,1,0,1,0,0,1,0,1,0,1,1,0,0,1,0,1,1,0,1,0,1,0,1,1,0,
+                1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,1,0,0,1,0,1,0,1,0,1,1,0,1,0,0,1,0,1,1,0,0,1,0,1,0,
+                1,0,1,0,0,1,0,1,1,0,1,0,1,0,1,1,0,0,1,1,0,1,0,1,0,0,1,0,1,1,0,1,0,1,0,1,1,0,1,0,
+                0,1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,1,0,1,1,0,1,0,0,1,0,1,0,1,0,
+                1,1,0,1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1,0,1,1,0,1,0,1,0,1,1,0,1,0,1,0,0,1,0,1,1,0];
+  let idx = 0;
+  for (let r = 0; r < 15; r++) {
+    for (let c = 0; c < 15; c++) {
+      const x = c * cell, y = r * cell;
+      // Corner markers
+      const inCorner = (r < 3 && c < 3) || (r < 3 && c > 11) || (r > 11 && c < 3);
+      if (inCorner) { html += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="#2E1A47"/>`; continue; }
+      if (seed[idx % seed.length]) {
+        html += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="#2E1A47"/>`;
+      }
+      idx++;
+    }
+  }
+  svg.innerHTML = html;
+}
+
+/* ── Populate payment summary ── */
+const horaMap = { '0645':'06:45 AM','0745':'07:45 AM','1315':'01:15 PM','1800':'06:00 PM' };
+const paraderoMap = { tio:'Tío / Av. de la Cultura', marcavalle:'Marcavalle', sanseb:'San Sebastián', sanjero:'San Jerónimo' };
+function populatePayment() {
+  const nombre = document.getElementById('s1-nombre').value.trim();
+  const sel = document.querySelector('input[name="horario"]:checked');
+  const hora = sel ? horaMap[sel.value] : '06:45 AM';
+  const paraderoEl = document.getElementById('s2-paradero');
+  const paradero = paraderoEl ? paraderoMap[paraderoEl.value] : 'Tío';
+  const ruta = `${paradero} → Campus UC`;
+  ['pay-nombre','tk-nombre'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = nombre; });
+  ['pay-ruta','tk-ruta'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = ruta; });
+  ['pay-hora','tk-hora'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = hora; });
+  ['pay-seat','tk-seat'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = selectedSeat ? 'Asiento #' + selectedSeat : '—'; });
+}
+
+function confirmPay() {
+  paid = true;
+  document.getElementById('pay-btn').classList.add('hidden');
+  document.getElementById('back4').disabled = true;
+  document.getElementById('back4').classList.add('opacity-40');
+  // Generate boarding code
+  const code = 'SM-' + Math.floor(Math.random()*9000+1000) + '-CUS';
+  document.getElementById('tk-code').textContent = code;
+  document.getElementById('ticket').classList.remove('hidden');
+  document.getElementById('continue4').classList.remove('hidden');
+}
+
+/* ── Tracking animation ── */
+function startTracking() {
+  // Restart progress bar
+  const bar = document.getElementById('prog-bar');
+  const busIcon = document.getElementById('bus-icon');
+  const btn = document.getElementById('arrive-btn');
+  bar.style.animation = 'none';
+  bar.style.width = '0%';
+  bar.offsetHeight; // reflow
+  bar.style.animation = 'bus-move 12s linear forwards';
+
+  const stops = [
+    { pct: 0,   label: 'Bus saliendo de ' + (document.getElementById('s2-paradero') ? paraderoMap[document.getElementById('s2-paradero').value] : 'Tío'), stopId: 'stop-tio', delay: 0 },
+    { pct: 33,  label: '🚌 Llegando a Marcavalle', stopId: 'stop-marc', delay: 4000 },
+    { pct: 66,  label: '🚌 Paradero San Jerónimo – Continental', stopId: 'stop-sj', delay: 8000 },
+    { pct: 100, label: '🏛️ ¡Hemos llegado al Campus UC!', stopId: 'stop-campus', delay: 12000 },
+  ];
+
+  const etaEl = document.getElementById('eta-timer');
+  let total = 1800; // 30 min in seconds
+  const etaInterval = setInterval(() => {
+    total -= 2; if (total <= 0) { clearInterval(etaInterval); return; }
+    const m = String(Math.floor(total/60)).padStart(2,'0');
+    const s = String(total%60).padStart(2,'0');
+    etaEl.textContent = `${m}:${s}`;
+  }, 100);
+
+  stops.forEach(stop => {
+    setTimeout(() => {
+      const notifList = document.getElementById('notif-list');
+      if (notifList) {
+        const li = document.createElement('li');
+        li.textContent = stop.label;
+        notifList.appendChild(li);
+      }
+      const stopEl = document.getElementById(stop.stopId);
+      if (stopEl) { stopEl.classList.remove('text-gray-400'); stopEl.classList.add('text-purple-600','font-bold'); }
+      if (busIcon) busIcon.style.left = `calc(${stop.pct}% - 20px)`;
+      if (stop.pct === 100) {
+        clearInterval(etaInterval);
+        etaEl.textContent = '00:00';
+        etaEl.classList.add('text-green-600');
+        if (btn) btn.classList.remove('hidden');
+      }
+    }, stop.delay);
+  });
+}
+
+/* ── Star ratings ── */
+function buildStars() {
+  ['stars-comod','stars-punt','stars-aten'].forEach(id => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    container.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const span = document.createElement('span');
+      span.className = 'star';
+      span.textContent = '★';
+      span.dataset.val = i;
+      span.addEventListener('click', () => rateGroup(id, i));
+      span.addEventListener('mouseover', () => hoverGroup(id, i));
+      span.addEventListener('mouseout', () => restoreGroup(id));
+      container.appendChild(span);
+    }
+    container.dataset.rating = 0;
+  });
+}
+
+function rateGroup(id, val) {
+  const c = document.getElementById(id);
+  c.dataset.rating = val;
+  Array.from(c.children).forEach((s, idx) => {
+    s.classList.toggle('lit', idx < val);
+  });
+}
+
+function hoverGroup(id, val) {
+  const c = document.getElementById(id);
+  Array.from(c.children).forEach((s, idx) => {
+    s.classList.toggle('lit', idx < val);
+  });
+}
+
+function restoreGroup(id) {
+  const c = document.getElementById(id);
+  const rating = parseInt(c.dataset.rating) || 0;
+  Array.from(c.children).forEach((s, idx) => {
+    s.classList.toggle('lit', idx < rating);
+  });
+}
+
+function submitRating() {
+  document.getElementById('rate-btn').classList.add('hidden');
+  document.getElementById('thanks').classList.remove('hidden');
+  document.getElementById('close-final').classList.remove('hidden');
+}
+
+// Close mobile menu on link click
+document.querySelectorAll('#mobile-menu a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>
